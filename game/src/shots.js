@@ -82,7 +82,7 @@ export function applyShot(race, name) {
     place(nix, 182, -34, 2, 344);
     koda.spin = 0.9; koda.angle += 2.4;
     player.shield = 5.4;
-    player.item = 'snow';
+    player.item = 'turbo';
     player.coins = 11;
     rank(race);
     fx.burst(koda.x, koda.y, ['#ffffff', '#bfe6ff', '#7fc4ff'], 30, 260);
@@ -94,7 +94,7 @@ export function applyShot(race, name) {
   if (name === 'finish') {
     // Across the line first: confetti, gantry, results board, rivals home.
     race.state = 'finished';
-    race.raceTime = 72.6;
+    race.raceTime = 75.6;
     place(player, 24, -18, 3, 410);
     player.progress = SAMPLES * 3 + 24;
     player.finished = true; player.finishPlace = 1; player.finishTime = 72.6;
