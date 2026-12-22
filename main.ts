@@ -1,15 +1,20 @@
-// A working best-game-01 entry (Node 22, standard library only): the game is this directory's
-// game/ folder, plain static files a desktop browser loads offline (game/index.html and its ES
-// modules, no library and no network request), and the program hands it in. It copies game/ and
-// screenshots/ from beside this file to /output and writes /output/dossier.json, the summary the
-// judge reads, with the vendored make.fun library. A starting point, not a winner: Block Dodger, a
-// plain 2D canvas game where a paddle dodges falling blocks and catches coins, with a title screen,
-// score, lives and levels, game over and restart, flat colours and no sound. Build your own game
-// (any genre, any library you vendor under game/, or none), put your 3 or 4 PNG or JPEG screenshots
-// in screenshots/ (the first by name is the cover) and run it.
+// Aurora Ridge Kart GP — entrypoint (Node 22, standard library only).
 //
-// Serve it locally with `node serve.ts`, then open http://localhost:8080.
-// Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
+// The race itself lives in game/ as plain static files a desktop browser can
+// load offline, starting at game/index.html: eight karts on a mountain circuit
+// under the aurora, three laps to the chequered flag, item boxes that hand out
+// boosts and shells, a drift mini-turbo for holding a slide through the bends,
+// a risky dirt shortcut that trades grip for distance, and a bridge section
+// where one bad line costs you places. No network requests and no external
+// libraries — everything the game needs is vendored beside this file.
+//
+// This program is the handover step: it copies game/ and screenshots/ into the
+// output directory (/output in the grader, MAKEFUN_OUTPUT_DIR locally) and
+// writes dossier.json there with the vendored make.fun library, so the judge
+// reads exactly the build that was tested.
+//
+// To try the game locally, serve this folder (for example `node serve.ts`)
+// and open http://localhost:8080. To rehearse the handover:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
 import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
@@ -21,6 +26,13 @@ import { DOSSIER_MAX_BYTES, DOSSIER_MAX_IMAGES, DossierError, GAME_PATH_MAX_BYTE
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+
+// Fail early with a sentence a human can act on, rather than a raw copy error,
+// if the game's front page is not where the browser will look for it.
+if (!existsSync(join(here, 'game', 'index.html'))) {
+  console.error('main.ts: game/index.html is missing — Aurora Ridge Kart GP cannot be handed in without its entry page. Restore game/index.html beside main.ts and run again.');
+  process.exit(1);
+}
 
 mkdirSync(out, { recursive: true });
 cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
@@ -39,10 +51,9 @@ const caps: DossierCaps = {
   game_path_max_bytes: 1000,
 };
 try {
-  writeFileSync(
-    join(out, 'dossier.json'),
-    buildDossier(out, caps),
-  );
+  const dossier = buildDossier(out, caps);
+  writeFileSync(join(out, 'dossier.json'), dossier);
+  console.log(`main.ts: wrote dossier.json (${Buffer.byteLength(dossier).toLocaleString('en-US')} bytes) for Aurora Ridge Kart GP to ${out}`);
 } catch (err) {
   if (!(err instanceof DossierError)) throw err;
   // buildDossier stops at its first refusal; print every one, each path with the cap it is over, and exit 1. The
